@@ -1,0 +1,1 @@
+source tests/setup.sh 2>/dev/null; npm run -s migrate >/dev/null; timeout 280 npm test > /tmp/t.log 2>&1; grep -E "^(✔|✖|ℹ (pass|fail))" /tmp/t.log | sort -u | cut -c1-150; sed -n '/failing tests/,$p' /tmp/t.log | grep -E "^✖|Error|actual|expected|tests/acc.*:[0-9]+|src/" | head -${1:-60}

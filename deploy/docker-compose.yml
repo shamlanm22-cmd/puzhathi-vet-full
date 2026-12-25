@@ -1,0 +1,45 @@
+# Runs the whole system on one server: database, application and HTTPS.
+name: puzhathi
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run deploy/make-env.sh first}
+      OWNER_PASSWORD: ${OWNER_PASSWORD:?}
+      APP_PASSWORD: ${APP_PASSWORD:?}
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ./init-db.sh:/docker-entrypoint-initdb.d/10-puzhathi.sh:ro
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -d puzhathi"], interval: 5s, retries: 20 }
+    networks: [inside]           # no port is opened to the internet
+  app:
+    build: { context: .., dockerfile: deploy/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment: &env
+      BASE_URL: https://${DOMAIN:?}
+      DATABASE_URL: postgres://pzv_app:${APP_PASSWORD}@db:5432/puzhathi
+      DATABASE_OWNER_URL: postgres://pzv_owner:${OWNER_PASSWORD}@db:5432/puzhathi
+      TRUST_PROXY: "1"
+      BACKUP_DIR: /backups
+    env_file: [.env]
+    volumes:
+      - backups:/backups
+      # For a second disk, uncomment and set BACKUP_OFFSITE_DIR=/offsite in .env
+      # - /mnt/second-disk/puzhathi:/offsite
+    networks: [inside, outside]
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    environment: { DOMAIN: "${DOMAIN}" }
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
+    networks: [outside]
+volumes: { db: {}, backups: {}, caddy: {} }
+networks: { inside: { internal: true }, outside: {} }
