@@ -1,0 +1,33 @@
+{
+  "name": "puzhathi-veterinary-clinic",
+  "version": "2026.1.0",
+  "description": "OP appointment and hospital administration system",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node src/cli.js migrate",
+    "create-super-admin": "node src/cli.js create-super-admin",
+    "recover-super-admin": "node src/cli.js recover-super-admin",
+    "backup": "node src/cli.js backup",
+    "disaster-restore": "node src/cli.js disaster-restore",
+    "check-audit": "node src/cli.js check-audit",
+    "test": "node --test --test-reporter=spec tests/acceptance.test.js",
+    "audit": "npm audit --omit=dev"
+  },
+  "dependencies": {
+    "@fastify/cookie": "^11.1.6",
+    "@fastify/static": "^11.0.0",
+    "@node-rs/argon2": "^2.2.2",
+    "@zxcvbn-ts/language-common": "^4.2.0",
+    "aws4fetch": "^1.0.20",
+    "fastify": "^5.12.10",
+    "nodemailer": "^11.1.0",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4"
+  },
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.2"
+  }
+}
