@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /app/
+Disallow: /official
+Disallow: /super-admin
+Disallow: /api/
+Allow: /
